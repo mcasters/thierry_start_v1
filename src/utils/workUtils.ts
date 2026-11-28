@@ -1,78 +1,84 @@
-import { post, postImage, sculptureImage, TYPE } from "~/db/schema";
+import { TYPE } from "~/db/schema";
 import {
   AdminCategory,
   Category,
   DrawingDb,
-  FileInfo,
+  Image,
   PaintingDb,
   Post,
+  PostDb,
+  PostImageDb,
   SculptureDb,
+  SculptureImageDb,
   Work,
 } from "~/lib/type";
 import { getNoCategory, transformValueToKey } from "~/utils/commonUtils";
 
-export const createPaintingData = (
-  formData: FormData,
-  fileInfos: FileInfo[] | null,
-) => getCommonData(formData, fileInfos);
-export const createDrawingData = (
-  formData: FormData,
-  fileInfos: FileInfo[] | null,
-) => getCommonData(formData, fileInfos);
-export const createSculptureData = (formData: FormData) => {
-  const rawFormData = Object.fromEntries(formData);
-  const common = getCommonData(formData, null);
-  return {
-    ...common,
-    length: Number(rawFormData.length as string),
-  };
-};
-const getCommonData = (formData: FormData, fileInfos: FileInfo[] | null) => {
-  const rawFormData = Object.fromEntries(formData);
-  const categoryId = Number(rawFormData.categoryId as string);
-  const price = rawFormData.price as string;
+export const createCommonData = (
+  rawFormData: { [k: string]: FormDataEntryValue },
+  image: Image | null,
+) => {
+  const categoryId = Number(rawFormData.categoryId);
+  const price = String(rawFormData.price ?? "").trim();
+  const rawDate = String(rawFormData.date ?? "").trim();
 
-  const file = fileInfos
+  const file = image
     ? {
-        imageFilename: fileInfos[0].filename,
-        imageHeight: fileInfos[0].height,
-        imageWidth: fileInfos[0].width,
+        imageFilename: image.filename,
+        imageHeight: image.height,
+        imageWidth: image.width,
       }
     : {};
+
   return {
-    title: rawFormData.title as string,
-    date: new Date(rawFormData.date as string),
-    technique: rawFormData.technique as string,
-    description: rawFormData.description as string,
-    height: Number(rawFormData.height as string),
-    width: Number(rawFormData.width as string),
-    categoryId: categoryId === 0 ? null : categoryId,
+    title: String(rawFormData.title ?? "").trim(),
+    date: rawDate ? new Date(rawDate) : new Date(),
+    technique: String(rawFormData.technique ?? "").trim(),
+    description: String(rawFormData.description ?? "").trim(),
+    height: Number(rawFormData.height) || 0,
+    width: Number(rawFormData.width) || 0,
+    categoryId: !categoryId || categoryId === 0 ? null : categoryId,
     isToSell: rawFormData.isToSell === "on",
-    price: price ? Number(price) : null,
+    price: price !== "" ? Number(price) : null,
     sold: rawFormData.sold === "on",
     isOut: rawFormData.isOut === "on",
-    outInformation: rawFormData.outInformation as string,
+    outInformation: String(rawFormData.outInformation ?? "").trim(),
     ...file,
   };
 };
-export const createPostData = (formData: FormData) => {
-  const rawFormData = Object.fromEntries(formData);
+
+export const createSculptureData = (rawFormData: {
+  [k: string]: FormDataEntryValue;
+}) => {
+  const common = createCommonData(rawFormData, null);
   return {
-    title: rawFormData.title as string,
-    date: new Date(rawFormData.date as string),
-    text: rawFormData.text as string,
+    ...common,
+    length: Number(rawFormData.length) || 0,
   };
 };
-export const createCategoryData = (formData: FormData) => {
-  const rawFormData = Object.fromEntries(formData);
-  const value = rawFormData.value as string;
+
+export const createPostData = (rawFormData: {
+  [k: string]: FormDataEntryValue;
+}) => {
+  const rawDate = String(rawFormData.date ?? "").trim();
+
+  return {
+    title: String(rawFormData.title ?? "").trim(),
+    date: rawDate ? new Date(rawDate) : new Date(),
+    text: String(rawFormData.text ?? "").trim(),
+  };
+};
+export const createCategoryData = (rawFormData: {
+  [k: string]: FormDataEntryValue;
+}) => {
+  const value = String(rawFormData.value ?? "").trim();
 
   return {
     key: transformValueToKey(value),
     value,
-    title: rawFormData.title as string,
-    text: rawFormData.text as string,
-    imageFilename: rawFormData.filename as string,
+    title: String(rawFormData.title ?? "").trim(),
+    text: String(rawFormData.text ?? "").trim(),
+    imageFilename: String(rawFormData.filename ?? "").trim(),
   };
 };
 export const createWorkObject = (data: PaintingDb | DrawingDb): Work => {
@@ -92,51 +98,42 @@ export const createWorkObject = (data: PaintingDb | DrawingDb): Work => {
 };
 
 export const createSculptureWorkObject = (
-  rows: {
-    sculpture: SculptureDb;
-    sculptureImage: typeof sculptureImage.$inferSelect;
-  }[],
+  sculptures: SculptureDb[],
+  sculptureImage: SculptureImageDb[],
 ): Work[] => {
-  let map: Map<number, Work> = new Map();
+  const imagesBySculpture = new Map<number, Image[]>();
 
-  rows.reduce<Map<number, Work>>((acc, row) => {
-    const { id, ...rest } = row.sculpture;
-    const image = row.sculptureImage;
+  for (const image of sculptureImage) {
+    const list = imagesBySculpture.get(image.sculptureId) ?? [];
+    list.push(image);
+    imagesBySculpture.set(image.sculptureId, list);
+  }
 
-    if (!acc.get(id)) {
-      acc.set(id, { ...rest, id, images: [] });
-    }
-    if (image) {
-      acc.get(id)?.images.push(image);
-    }
-    return acc;
-  }, map);
-
-  return [...map.values()];
+  return sculptures.map((s) => ({
+    ...s,
+    images: imagesBySculpture.get(s.id) ?? [],
+  }));
 };
 
 export const createPostObject = (
-  rows: {
-    post: typeof post.$inferSelect;
-    postImage: typeof postImage.$inferSelect;
-  }[],
+  posts: PostDb[],
+  postImages: PostImageDb[],
 ): Post[] => {
-  let map: Map<number, Post> = new Map();
+  if (posts.length === 1) {
+    return [{ ...posts[0], images: postImages }];
+  }
+  const imagesByPost = new Map<number, Image[]>();
 
-  rows.reduce<Map<number, Post>>((acc, row) => {
-    const { createdAt, published, viewCount, id, ...rest } = row.post;
-    const image = row.postImage;
+  for (const image of postImages) {
+    const list = imagesByPost.get(image.postId) ?? [];
+    list.push(image);
+    imagesByPost.set(image.postId, list);
+  }
 
-    if (!acc.get(id)) {
-      acc.set(id, { ...rest, id, images: [] });
-    }
-    if (image) {
-      acc.get(id)?.images.push(image);
-    }
-    return acc;
-  }, map);
-
-  return [...map.values()];
+  return posts.map((p) => ({
+    ...p,
+    images: imagesByPost.get(p.id) ?? [],
+  }));
 };
 
 export const createAdminCategoryObjects = (
