@@ -11,13 +11,13 @@ import ArrowDown from "~/components/icons/arrowDown";
 import DeleteButton from "~/components/admin/common/button/deleteButton";
 import { validateFile } from "~/utils/imageUtils";
 import { useAlert } from "~/components/admin/context/alertProvider";
-import { FILE_TYPES } from "~/constants/image";
 
 interface Props extends HTMLProps<HTMLInputElement> {
   filesPath: string[];
   smallImageOption: boolean;
   isMultiple?: boolean;
-  onChange?: () => void;
+  onDelete: (filename: string) => void;
+  onAdd?: () => void;
   isMain?: boolean;
   required?: boolean;
   title?: string;
@@ -26,8 +26,9 @@ interface Props extends HTMLProps<HTMLInputElement> {
 export default function ImageInput({
   filesPath,
   smallImageOption,
-  onChange,
   isMultiple = false,
+  onDelete,
+  onAdd,
   isMain = false,
   required = false,
   title = "",
@@ -44,19 +45,18 @@ export default function ImageInput({
     if (inputRef.current) inputRef.current.files = dataTransfer.files;
   }, [newFiles]);
 
-  const handleDelete = (filepath: string) => {
-    const filename = filepath.substring(filepath.lastIndexOf("/") + 1);
+  const handleDelete = (filename: string) => {
     setFilenamesToDelete((prev) =>
       isMultiple ? [...prev, filename] : [filename],
     );
-    if (onChange) onChange();
+    if (onDelete) onDelete(filename);
   };
 
   const handleAdd = async (e: ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files || [];
-    if (files.length === 0) return;
+    const files = e.target.files;
+    if (!files) return;
 
-    let resizedFiles: File[] = [];
+    let validatedFiles: File[] = [];
     let weight = 0;
     const increaseWeight = (size: number) => (weight += size);
     for await (const file of files) {
@@ -66,39 +66,56 @@ export default function ImageInput({
         alert(result.message, result.isError, 5000);
         return;
       }
-      resizedFiles.push(file);
+      validatedFiles.push(file);
     }
 
     if (!isMultiple) {
-      setNewFiles(resizedFiles);
-      if (filesPath.length)
-        setFilenamesToDelete([
-          filesPath[0].substring(filesPath[0].lastIndexOf("/") + 1),
-        ]);
+      setNewFiles(validatedFiles);
+      if (filesPath.length) {
+        const filenameToDelete = filesPath[0].substring(
+          filesPath[0].lastIndexOf("/") + 1,
+        );
+        setFilenamesToDelete([filenameToDelete]);
+        onDelete(filenameToDelete);
+      }
     } else {
-      setNewFiles((prev) => [...prev, ...resizedFiles]);
+      setNewFiles((prev) => [...prev, ...validatedFiles]);
     }
-    if (onChange) onChange();
+    if (onAdd) onAdd();
   };
 
   return (
     <div className="inputContainer">
-      <input
-        name={isMain ? "mainFilenameToDelete" : "filenamesToDelete"}
-        type="hidden"
-        value={filenamesToDelete}
-      />
+      {filenamesToDelete.map((filename) => (
+        <input
+          key={filename}
+          name={"filenamesToDelete"}
+          type="hidden"
+          value={filename}
+        />
+      ))}
       {title && <p className="label">{title}</p>}
-      <div className={s.dropZone}>
-        <div
-          className={s.previewNewImages}
-          style={{
-            border: newFiles.length ? "2px solid var(--color-main)" : undefined,
-          }}
-        >
+      <div className={s.previewExistantImages}>
+        {filesPath.length === 0 && newFiles.length === 0 && (
+          <p className={s.emptyInfo}>Aucune image</p>
+        )}
+        {filesPath.map((filepath, i) => {
+          const filename = filepath.substring(filepath.lastIndexOf("/") + 1);
+          return (
+            <div key={i} className={s.imageWrapper}>
+              <Thumbnail src={filepath} />
+              <DeleteButton onDelete={() => handleDelete(filename)} />
+            </div>
+          );
+        })}
+      </div>
+      <div
+        className={`${s.dropZone} ${newFiles.length ? s.highLighted : undefined}`}
+      >
+        <div className={s.previewNewImages}>
           {newFiles.map((file, i) => (
             <div key={i} className={s.imageWrapper}>
-              <SizedImage
+              <Thumbnail
                 src={URL.createObjectURL(file)}
                 width={100}
                 height={100}
@@ -112,7 +129,7 @@ export default function ImageInput({
         <div>
           {`Glisser ${isMultiple ? "les" : "la"} photo${isMultiple ? "s" : ""} ou cliquer`}
           <br />
-          <small>(jpeg, jpg ou png)</small>
+          <small>(jpeg, jpg, png, webp ou tiff)</small>
         </div>
         <input
           ref={inputRef}
@@ -120,7 +137,7 @@ export default function ImageInput({
           name={isMain ? "mainFileToAdd" : "filesToAdd"}
           onChange={handleAdd}
           multiple={isMultiple}
-          accept={FILE_TYPES.toString()}
+          accept="image/jpeg,image/png,image/webp,image/tiff,.tiff,.tif"
           className={s.input}
           required={required && !newFiles.length && !filesPath.length}
         />
@@ -135,28 +152,11 @@ export default function ImageInput({
           Accepter les images en dessous de 2000 px de large
         </label>
       )}
-      <div className={s.previewExistantImages}>
-        {filesPath.length === 0 && <p className={s.emptyInfo}>Aucune image</p>}
-        {filesPath.map((filepath, i) => {
-          const filename = filepath.substring(filepath.lastIndexOf("/") + 1);
-          if (
-            !filenamesToDelete.find(
-              (filenameToDelete) => filenameToDelete === filename,
-            )
-          )
-            return (
-              <div key={i} className={s.imageWrapper}>
-                <SizedImage src={filepath} />
-                <DeleteButton onDelete={() => handleDelete(filepath)} />
-              </div>
-            );
-        })}
-      </div>
     </div>
   );
 }
 
-const SizedImage = ({
+const Thumbnail = ({
   src,
   width = 150,
   height = 150,

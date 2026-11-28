@@ -2,9 +2,14 @@ import React, { useState } from "react";
 import s from "~/components/admin/admin.module.css";
 import { getWorkLayout } from "~/utils/commonUtils";
 import { TYPE } from "~/db/schema";
-import { rootRouteId, useRouteContext } from "@tanstack/react-router";
+import {
+  rootRouteId,
+  useRouteContext,
+  useRouter,
+} from "@tanstack/react-router";
 import { updateMetaFn } from "~/server-functions/meta";
 import { useAlert } from "~/components/admin/context/alertProvider";
+import { MESSAGE } from "~/constants/admin";
 
 type Props = {
   type: TYPE.PAINTING | TYPE.SCULPTURE | TYPE.DRAWING;
@@ -13,6 +18,7 @@ type Props = {
 export default function WorkLayoutForm({ type }: Props) {
   const { metas } = useRouteContext({ from: rootRouteId });
   const alert = useAlert();
+  const router = useRouter();
   const [itemLayout, itemDarkBackground] = getWorkLayout(metas, type);
   const [layout, setLayout] = useState<string>(itemLayout.toString());
   const [darkBackground, setDarkBackground] = useState<boolean>(
@@ -34,6 +40,7 @@ export default function WorkLayoutForm({ type }: Props) {
       },
     });
     alert(res.message, res.isError);
+    await router.invalidate();
   };
 
   return (
@@ -57,9 +64,9 @@ export default function WorkLayoutForm({ type }: Props) {
               />
             </button>
             <span>
-              <strong>{`Une seule image dans la largeur :`}</strong>
+              <strong>{MESSAGE.layout_mono_title}</strong>
               <br />
-              {`Les œuvres se suivent, l'image est plus grande, et la description est à côté.`}
+              {MESSAGE.layout_mono}
             </span>
           </p>
           <p className={s.layoutLabel}>
@@ -79,10 +86,9 @@ export default function WorkLayoutForm({ type }: Props) {
               />
             </button>
             <span>
-              <strong>{`Deux images dans la largeur :`}</strong>
+              <strong>{MESSAGE.layout_twoImages_title}</strong>
               <br />
-              {`Les œuvres sont individualisées, leur description est en
-                dessous.`}
+              {MESSAGE.layout_twoImages}
             </span>
           </p>
         </>
@@ -105,10 +111,9 @@ export default function WorkLayoutForm({ type }: Props) {
             />
           </button>
           <span>
-            <strong>{`Images de la sculpture groupées :`}</strong>
+            <strong>{MESSAGE.layout_sculpture_title}</strong>
             <br />
-            {`Les sculptures sont individualisées, leur description est en
-              dessous. Les images d'une même œuvre étant groupées ensemble, il est plus joli qu'elles aient toutes le même ratio (rapport largeur/hauteur)`}
+            {MESSAGE.layout_sculpture}
           </span>
         </p>
       )}
@@ -129,9 +134,9 @@ export default function WorkLayoutForm({ type }: Props) {
           />
         </button>
         <span>
-          <strong>{`Galerie : toutes les images s'imbriquent :`}</strong>
+          <strong>{MESSAGE.layout_gallery_title}</strong>
           <br />
-          {`Vision d'ensemble, toutes les œuvres sont ensembles, et leur description n'apparait que lorsqu'on ouvre la "lightbox" (lorsqu'on clic sur l'image et qu'elle s'affiche en grand sur fond noir).`}
+          {MESSAGE.layout_gallery}
         </span>
       </p>
       <br />

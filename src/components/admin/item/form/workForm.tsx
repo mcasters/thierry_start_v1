@@ -27,7 +27,7 @@ export default function WorkForm({ work, onClose, categories, fn }: Props) {
   const action = async (formData: FormData) => {
     const { message, isError } = await fn({ data: formData });
     alert(message, isError);
-    router.invalidate();
+    await router.invalidate();
     if (!isError) onClose();
   };
 
@@ -62,9 +62,14 @@ export default function WorkForm({ work, onClose, categories, fn }: Props) {
               name="date"
               type="date"
               value={workItem.date.toISOString().substring(0, 10)}
-              onChange={(e) =>
-                setWorkItem({ ...workItem, date: new Date(e.target.value) })
-              }
+              onChange={(e) => {
+                const parsedDate = new Date(e.target.value);
+                const isValid = !isNaN(parsedDate.getTime());
+                setWorkItem({
+                  ...workItem,
+                  date: isValid ? parsedDate : new Date(),
+                });
+              }}
               required
             />
           </label>
@@ -256,6 +261,12 @@ export default function WorkForm({ work, onClose, categories, fn }: Props) {
         isMultiple={isSculpture}
         smallImageOption={true}
         title={isSculpture ? "Images * :" : "Image * :"}
+        onDelete={(filename: string) => {
+          const images = workItem.images.filter(
+            (image) => image.filename !== filename,
+          );
+          setWorkItem({ ...workItem, images });
+        }}
         required
       />
       <FormButtons onCancel={onClose} />

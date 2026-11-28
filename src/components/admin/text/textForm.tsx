@@ -37,8 +37,8 @@ export function TextForm({
     const res = isMeta
       ? await updateMetaFn({ data: { key: dbKey as KeyMeta, text: _text } })
       : await updateContentFn({ data: { key: dbKey as LABEL, text: _text } });
-    router.invalidate();
     alert(res.message, res.isError);
+    await router.invalidate();
   };
 
   return (
@@ -53,7 +53,7 @@ export function TextForm({
             name="text"
             value={_text}
             onChange={(e) => set_text(e.target.value)}
-            rows={metaLayout ? 3 : 7}
+            rows={metaLayout ? 4 : 7}
           />
         ) : (
           <input

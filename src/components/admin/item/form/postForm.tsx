@@ -22,7 +22,7 @@ export default function PostForm({ post, onClose }: Props) {
   const action = async (formData: FormData) => {
     const { message, isError } = await fn({ data: formData });
     alert(message, isError);
-    router.invalidate();
+    await router.invalidate();
     if (!isError) onClose();
   };
 
@@ -45,9 +45,14 @@ export default function PostForm({ post, onClose }: Props) {
         min={1980}
         max={2100}
         value={new Date(workPost.date).getFullYear().toString()}
-        onChange={(e) =>
-          setWorkPost({ ...workPost, date: new Date(e.target.value) })
-        }
+        onChange={(e) => {
+          const parsedDate = new Date(e.target.value);
+          const isValid = !isNaN(parsedDate.getTime());
+          setWorkPost({
+            ...workPost,
+            date: isValid ? parsedDate : new Date(),
+          });
+        }}
         required
       />
       <br />
@@ -66,6 +71,12 @@ export default function PostForm({ post, onClose }: Props) {
         smallImageOption={true}
         title="Image principale - une seule image (facultative)"
         isMain={true}
+        onDelete={(filename: string) => {
+          const images = workPost.images.filter(
+            (image) => image.filename !== filename,
+          );
+          setWorkPost({ ...workPost, images });
+        }}
       />
       <ImageInput
         key="album"
@@ -76,6 +87,12 @@ export default function PostForm({ post, onClose }: Props) {
         smallImageOption={true}
         isMain={false}
         title="Album d'images (facultatif)"
+        onDelete={(filename: string) => {
+          const images = workPost.images.filter(
+            (image) => image.filename !== filename,
+          );
+          setWorkPost({ ...workPost, images });
+        }}
       />
       <FormButtons onCancel={onClose} />
     </form>

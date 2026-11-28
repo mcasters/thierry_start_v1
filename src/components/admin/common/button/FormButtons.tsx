@@ -9,7 +9,7 @@ export default function FormButtons({ onCancel, disabled }: Props) {
   const { pending } = useFormStatus();
 
   return (
-    <div>
+    <>
       {pending && (
         <img
           src="/assets/loading.gif"
@@ -22,12 +22,9 @@ export default function FormButtons({ onCancel, disabled }: Props) {
       <button
         className="adminButton"
         type="submit"
-        disabled={disabled !== undefined ? disabled : false}
+        disabled={disabled}
         style={{
-          outline:
-            disabled !== undefined && !disabled
-              ? "2px solid var(--color-main)"
-              : undefined,
+          outline: !disabled ? "2px solid var(--color-main)" : undefined,
         }}
       >
         Enregistrer
@@ -42,6 +39,6 @@ export default function FormButtons({ onCancel, disabled }: Props) {
       >
         Annuler
       </button>
-    </div>
+    </>
   );
 }
