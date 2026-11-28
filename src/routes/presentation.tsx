@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getPresentationContentFn } from "~/server-functions/content";
 import { LABEL } from "~/db/schema";
 import s from "~/styles/page.module.css";
-import FormattedPhoto from "~/components/image/formattedPhoto";
 import { KEY_META } from "~/constants/admin";
 import { seo } from "~/utils/seo";
+import FormattedImage from "~/components/image/formattedImage";
+import React from "react";
 
 export const Route = createFileRoute("/presentation")({
   loader: async ({ context }) => {
@@ -37,14 +38,15 @@ function RouteComponent() {
     <div className={s.limitedWidth}>
       <h1 className="hidden">Présentation</h1>
       {image && (
-        <FormattedPhoto
+        <FormattedImage
           folder="miscellaneous"
           filename={image.filename}
           width={image.width}
           height={image.height}
+          displayW={{ small: 80, large: 35 }}
+          displayH={{ small: 40, large: 40 }}
+          withLightbox={false}
           alt={`Photo de ${owner}`}
-          displayMaxVW={{ small: 80, large: 35 }}
-          displayMaxVH={{ small: 40, large: 40 }}
         />
       )}
       <section className={s.section}>
