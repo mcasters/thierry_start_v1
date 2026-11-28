@@ -20,6 +20,7 @@
     "@tanstack/react-router-devtools": "^1.167.2",
     "@tanstack/react-start": "^1.169.4",
     "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.9",
     "drizzle-kit": "^1.0.0-rc.5",
     "drizzle-orm": "^1.0.0-rc.5",
     "iron-session": "^9.0.1",
@@ -38,6 +39,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "nitro": "^3.0.260903-beta",
+    "prettier": "^3.10.1",
     "typescript": "^6.0.3",
     "vite": "^8.3.5"
   }
