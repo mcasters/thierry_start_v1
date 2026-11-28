@@ -18,6 +18,7 @@ export enum TYPE {
   POST = "post",
   DRAWING = "dessin",
   CATEGORY = "catégorie",
+  MISCELLANEOUS = "miscellaneous",
 }
 
 export enum LABEL {
@@ -39,6 +40,10 @@ export const content = mysqlTable(
     text: longtext().notNull(),
     label: mysqlEnum(LABEL).notNull(),
     title: varchar({ length: 191 }),
+    type: varchar({ length: 191 })
+      .$type<TYPE.MISCELLANEOUS>()
+      .default(TYPE.MISCELLANEOUS)
+      .notNull(),
   },
   (table) => [unique("Content_label_key").on(table.label)],
 );
@@ -233,7 +238,7 @@ export const postImage = mysqlTable(
     isMain: boolean().default(false).notNull(),
     postId: int()
       .notNull()
-      .references(() => post.id),
+      .references(() => post.id, { onDelete: "cascade" }),
   },
   (table) => [
     index("PostImage_postId_key").on(table.postId),
@@ -319,7 +324,7 @@ export const sculptureImage = mysqlTable(
     isMain: boolean().default(false).notNull(),
     sculptureId: int()
       .notNull()
-      .references(() => sculpture.id),
+      .references(() => sculpture.id, { onDelete: "cascade" }),
   },
   (table) => [
     index("SculptureImage_sculptureId_key").on(table.sculptureId),
