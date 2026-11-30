@@ -64,7 +64,6 @@ function RouteComponent() {
         : null,
     [post],
   );
-
   const galleryData = useMemo(
     () =>
       images.length
@@ -73,7 +72,7 @@ function RouteComponent() {
             year: post.date.getFullYear(),
           })
         : null,
-    [post, owner],
+    [post],
   );
 
   return (
