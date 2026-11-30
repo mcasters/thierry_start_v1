@@ -1,7 +1,7 @@
 import { LAYOUT as L } from "~/constants";
-import Nav_1 from "~/components/layout/nav_1/nav_1";
-import Nav_2 from "~/components/layout/nav_2/nav_2";
-import s from "./layout.module.css";
+import Nav1 from "~/components/layout/header/nav1/nav1";
+import Nav2 from "~/components/layout/header/nav2/nav2";
+import s from "../layout.module.css";
 import useElementIsUpTo from "~/components/hooks/useElementIsUpTo";
 import { rootRouteId, useRouteContext } from "@tanstack/react-router";
 
@@ -34,7 +34,7 @@ export default function HomeHeader({
           {title}
         </h1>
       </section>
-      <Nav_1 fixed={titleGone} themePage="home" />
+      <Nav1 fixed={titleGone} themePage="home" />
       <div
         style={{
           display: titleGone ? "block" : "none",
@@ -50,7 +50,7 @@ export default function HomeHeader({
       >
         <p>{introduction}</p>
       </section>
-      <Nav_2 fixed={introGone} themePage="home" />
+      <Nav2 fixed={introGone} themePage="home" />
       <div
         style={{
           display: introGone ? "block" : "none",

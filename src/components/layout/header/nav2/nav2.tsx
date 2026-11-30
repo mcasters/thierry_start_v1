@@ -1,5 +1,5 @@
 import { MENU_2 } from "~/constants/specific/routes";
-import s from "~/components/layout/nav_2/nav_2.module.css";
+import s from "~/components/layout/header/nav2/nav2.module.css";
 import { KEY_META } from "~/constants/admin";
 import LogoIconT from "~/components/icons/logoIconT";
 import LogoIconM from "~/components/icons/logoIconM";
@@ -10,7 +10,7 @@ interface Props {
   themePage: "work" | "home" | "other";
 }
 
-export default function Nav_2({ fixed, themePage }: Props) {
+export default function Nav2({ fixed, themePage }: Props) {
   const { metas, structTheme } = useRouteContext({ from: rootRouteId });
   const owner = metas.get(KEY_META.OWNER);
 
