@@ -1,22 +1,33 @@
-import Modal from "~/components/admin/common/modal";
-import useModal from "~/components/hooks/useModal";
-import { ReactNode } from "react";
+import { ReactNode, useRef } from "react";
+import s from "../dialog.module.css";
 
 interface Props {
   renderForm: (arg0: () => void) => ReactNode;
   modalWidth: number;
 }
 export default function AddButton({ renderForm, modalWidth }: Props) {
-  const { isOpen, toggle } = useModal();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const close = () => {
+    dialogRef.current?.close();
+  };
 
   return (
     <>
-      <button onClick={toggle} className="adminButton">
+      <button
+        onClick={() => dialogRef.current?.showModal()}
+        className="adminButton"
+      >
         Ajouter
       </button>
-      <Modal isOpen={isOpen} title={`Ajout`} width={modalWidth}>
-        {renderForm(toggle)}
-      </Modal>
+      <dialog
+        ref={dialogRef}
+        className={s.dialog}
+        style={{ width: modalWidth }}
+      >
+        <h2 style={{ fontSize: "var(--font-size-title2)" }}>Ajout</h2>
+        {renderForm(close)}
+      </dialog>
     </>
   );
 }

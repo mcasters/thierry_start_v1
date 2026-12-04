@@ -26,9 +26,9 @@ export default function WorkForm({ work, onClose, categories, fn }: Props) {
 
   const action = async (formData: FormData) => {
     const { message, isError } = await fn({ data: formData });
+    if (!isError) onClose();
     alert(message, isError);
     await router.invalidate();
-    if (!isError) onClose();
   };
 
   return (

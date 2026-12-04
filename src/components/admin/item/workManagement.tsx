@@ -70,7 +70,7 @@ export default function WorkManagement({ works, categories, type }: Props) {
             fn={getCreateItemFn(type)}
           />
         )}
-        modalWidth={900}
+        modalWidth={850}
       />
       <div className="separate" />
       <h2 className={s.title2}>Gestion des catégories</h2>
