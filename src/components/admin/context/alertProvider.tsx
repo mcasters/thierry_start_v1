@@ -59,11 +59,13 @@ export function AlertProvider({ children }: Props) {
         ref={dialogRef}
         onClose={() => setMessage("")}
         className={s.dialog}
+        onClick={() => dialogRef.current?.close()}
       >
         {message !== "" && (
           <div
             className={s.alertBox}
             style={isError ? errorStyles : validStyles}
+            onClick={(e) => e.stopPropagation()}
           >
             <div style={isError ? { color: "#fceaeb" } : { color: "#eafcea" }}>
               {isError ? <ErrorIcon /> : <CheckIcon />}
