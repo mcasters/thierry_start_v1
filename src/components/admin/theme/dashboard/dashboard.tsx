@@ -6,7 +6,11 @@ import {
   THEME_PAGE_LABEL,
   THEME_TARGET_LABEL,
 } from "~/constants/admin";
-import { colorNameToHex, getStructuredTheme } from "~/utils/themeUtils";
+import {
+  colorNameToHex,
+  getPresetColorRecord,
+  getStructuredTheme,
+} from "~/utils/themeUtils";
 import { useAdminContext } from "~/components/admin/context/adminProvider";
 import {
   OnlyString,
@@ -32,10 +36,11 @@ export default function Dashboard() {
   const alert = useAlert();
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const presetColorsRecord = getPresetColorRecord(presetColors);
   const structuredTheme = getStructuredTheme(workTheme);
   const [editingDbKey, setEditingDbKey] = useState<
     keyof OnlyString<Theme> | null
-  >(null); // Hex or presetColor name
+  >(null);
   const [editingLabel, setEditingLabel] = useState<string>("");
 
   useEffect(() => {
@@ -51,7 +56,7 @@ export default function Dashboard() {
       data: {
         name: nameColor,
         color: hexColor,
-        displayOrder: presetColors.length,
+        displayOrder: Object.keys(presetColors).length,
       },
     });
     alert(message, isError);
@@ -92,7 +97,7 @@ export default function Dashboard() {
                           style={{
                             backgroundColor: colorNameToHex(
                               color,
-                              presetColors,
+                              presetColorsRecord,
                             ),
                           }}
                           onClick={() => {
@@ -144,7 +149,7 @@ export default function Dashboard() {
                                   style={{
                                     backgroundColor: colorNameToHex(
                                       color,
-                                      presetColors,
+                                      presetColorsRecord,
                                     ),
                                   }}
                                   onClick={() => {
@@ -182,6 +187,7 @@ export default function Dashboard() {
         {editingDbKey && (
           <ColorPicker
             color={workTheme[editingDbKey]}
+            presetColorsRecord={presetColorsRecord}
             onColorChange={(color: string) => {
               setWorkTheme({
                 ...workTheme,

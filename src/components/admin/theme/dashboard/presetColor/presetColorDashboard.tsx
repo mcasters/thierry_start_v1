@@ -73,7 +73,7 @@ export default function PresetColorDashboard() {
       <section className={s.presetColorDashboard}>
         <DragList
           list={presetColors.map(
-            (p: PresetColor) =>
+            (p) =>
               ({
                 id: p.id,
                 element: (

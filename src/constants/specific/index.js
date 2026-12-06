@@ -1,7 +1,7 @@
 import { THEME } from "../admin";
 
 export const BASE_THEME = {
-  name: THEME.BASE_THEME,
+  name: THEME.BASE_THEME_NAME,
   isActive: true,
   general_lineColor: "#a4874f",
   general_titleColor: "#2e6177",
