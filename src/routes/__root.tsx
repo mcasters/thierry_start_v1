@@ -64,9 +64,25 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: "icon", href: "/favicon.ico" },
       {
         rel: "icon",
+        type: "image/svg+xml",
+        href: "/icon.svg",
+      },
+      {
+        rel: "apple-touch-icon",
+        sizes: "180x180",
+        href: "/apple-touch-icon.png",
+      },
+      {
+        rel: "icon",
         type: "image/png",
-        sizes: "100x100",
-        href: "/logo-100.png",
+        sizes: "192x192",
+        href: "/logo-192.png",
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "512x512",
+        href: "/logo-512.png",
       },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
@@ -92,7 +108,7 @@ function RootComponent() {
   const gradientRgb = `${gradientRgbObject?.r},${gradientRgbObject?.g},${gradientRgbObject?.b}`;
 
   return (
-    <html lang="fr">
+    <html lang="fr" style={getThemeCssVars(structTheme, page)}>
       <head>
         <HeadContent />
       </head>
@@ -104,10 +120,7 @@ function RootComponent() {
             color: structTheme[page].main.text,
           }}
         >
-          <div
-            className={s.line}
-            style={{ backgroundColor: structTheme.general.lineColor }}
-          ></div>
+          <div className={`${s.line} line`}></div>
           {isHome && !isPlainHomeLayout && (
             <div
               className={s.gradient}
@@ -141,37 +154,6 @@ function RootComponent() {
             </Suspense>
           )}
           <Outlet />
-          <style>{`
-          a,
-          .buttonLink,
-          .iconButton {
-            color: ${structTheme[page].main.link};
-          }
-
-          .icon {
-            fill: ${structTheme[page].main.link};
-          }
-
-          a:hover,
-          .buttonLink:hover,
-          .iconButton:hover {
-            color: ${structTheme[page].main.linkHover};
-          }
-
-          .icon:hover {
-            fill: ${structTheme[page].main.linkHover};
-          }
-
-          .selected,
-          ::selection {
-            background: ${structTheme[page].menu2.link};
-            color: antiquewhite;
-          }
-
-          .selected .icon {
-            fill: antiquewhite;
-          }
-        `}</style>
         </div>
         <TanStackRouterDevtools position="bottom-right" />
         <Scripts />
