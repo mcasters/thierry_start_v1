@@ -71,39 +71,37 @@
    * Layout
    ========================================================================
 */
+  --line-height: auto;
+  --nav-1-height: auto;
+  --nav-2-height: auto;
+
   --admin-nav-height: 90px;
-  /*
-  WARNING before to change : These two are also in constants JS (Layout)
-   */
-  --line-height: 6px;
-  --nav-1-height: 31px;
-  --nav-2-height: 55px;
 
   /*
    * Colors
    * ======================================================================== */
 
-  --color-prussian-blue: #24445c;
+  --color-red: #be2d01;
 
-  --link-color-xdark: #0f1f26;
-  --link-color-dark: #1c3949;
-  --link-color-light: #457eb4;
-  --link-color-xlight: #9bcff8;
+  --link-color-xdark: #8a2101;
+  --link-color-dark: var(--color-red);
+  --link-color-light: #e57c52;
+  --link-color-xlight: #e0bb89;
 
-  --color-main: var(--color-prussian-blue);
+  --color-main: var(--color-red);
   --color-light: #dcdcdc;
   --color-medium: #c4c3c3;
   --color-dark: #818181;
   --color-xdark: #333;
 
-  --overlayer: hsla(5, 15%, 5%, 0.3);
+  --overlayer: hsla(5, 15%, 5%, 0.6); /* works darkBackground */
   /*
   common home and other pages
    */
 
   --background-color-auth-status: var(--color-light);
-  --color-auth-status: var(--link-color-dark);
-  --color-border-auth-status: var(--link-color-xdark);
+  --color-auth-status: var(--color-xdark);
+  --color-border-auth-status: var(--color-xdark);
 }
 
 /*
