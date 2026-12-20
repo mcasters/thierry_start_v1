@@ -406,12 +406,19 @@ html:has(dialog[open]) {
   background: #efefef;
   color: var(--color-medium);
   max-height: 97%;
+  width: 97%;
   border-radius: 0.2rem;
   overflow-y: scroll;
   user-select: none;
   text-align: center;
   margin: auto;
   padding: 0.5em;
+}
+
+@media (min-width: 768px) {
+  .dialog {
+    max-width: 750px;
+  }
 }
 
 /*
