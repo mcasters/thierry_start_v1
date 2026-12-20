@@ -373,12 +373,7 @@ input[type="checkbox"] {
   background-color: #efefef;
   margin: 0.5em;
   padding: 0.5em;
-}
-
-@media (min-width: 768px) {
-  .adminButton {
-    min-width: 200px;
-  }
+  cursor: pointer;
 }
 
 .adminButton:hover {
@@ -389,10 +384,14 @@ input[type="checkbox"] {
 .adminButton:disabled {
   border-color: #d9d9d9;
   background-color: #efefef;
+  color: #c9c9c9;
+  cursor: unset;
 }
 
-button {
-  cursor: pointer;
+@media (min-width: 768px) {
+  .adminButton {
+    min-width: 200px;
+  }
 }
 
 html:has(dialog[open]) {
